@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIE ART - Créateur d'affiches publicitaires</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bibliothèque pour capturer le contenu en image -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        .poster-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 800px;
+            overflow: hidden;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            background-size: cover;
+            background-position: center;
+            margin: 0 auto;
+            border-radius: 8px;
+        }
+        
+        .poster-title {
+            font-family: 'Impact', 'Arial Black', 'Montserrat', sans-serif;
+            text-align: center;
+            color: white;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.8);
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+        
+        .poster-text {
+            font-family: 'Montserrat', 'Arial', sans-serif;
+            color: white;
+            text-shadow: 1px 1px 4px rgba(0,0,0,0.7);
+        }
+        
+        .poster-overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(2px);
+        }
+        
+        .logo-container {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            border: 5px solid white;
+        }
+        
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+        }
+        
+        .required::after {
+            content: " *";
+            color: #EF4444;
+        }
+        
+        .image-preview {
+            border: 2px dashed #CBD5E0;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-preview:hover {
+            border-color: #4F46E5;
+            background-color: #F8FAFC;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 4px;
+            object-fit: contain;
+        }
+        
+        .logo-preview {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #f3f4f6;
+            margin: 0 auto;
+        }
+        
+        .logo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Animation du titre seulement sur le texte, pas sur tout le rectangle */
+        .title-animation {
+            display: inline-block;
+            background: linear-gradient(45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 8s ease infinite;
+        }
+        
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .close-modal:hover {
+            color: #000;
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .poster-container {
+                height: 600px;
+                max-width: 400px;
+            }
+            
+            .poster-title {
+                font-size: 2.5rem !important;
+            }
+            
+            .poster-text {
+                font-size: 1.2rem !important;
+            }
+            
+            .logo-container {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .modal-content {
+                margin: 10% auto;
+                padding: 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .poster-container {
+                height: 500px;
+                max-width: 320px;
+            }
+            
+            .poster-title {
+                font-size: 2rem !important;
+            }
+            
+            .poster-text {
+                font-size: 1rem !important;
+            }
+            
+            .logo-container {
+                width: 80px;
+                height: 80px;
+            }
+        }
+        
+        /* Style pour les boutons de téléversement */
+        .upload-button {
+            cursor: pointer;
+        }
+        
+        .file-input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- En-tête animé -->
+        <header class="text-center mb-12">
+            <h1 id="animatedTitle" class="text-5xl md:text-6xl font-bold mb-6">
+                <span class="title-animation"><i class="fas fa-palette text-purple-600"></i> IRIE ART</span>
+            </h1>
+            <p class="text-xl text-gray-700 max-w-2xl mx-auto fade-in">
+                Créez une affiche publicitaire professionnelle en quelques minutes. Remplissez le formulaire, générez et téléchargez !
+            </p>
+        </header>
+
+        <!-- Étapes de progression -->
+        <div class="max-w-4xl mx-auto mb-12">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center">
+                    <div id="step1Indicator" class="step-indicator w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold">
+                        1
+                    </div>
+                    <div class="ml-3">
+                        <p class="font-medium text-gray-900">Informations</p>
+                        <p class="text-sm text-gray-600">Remplissez le formulaire</p>
+                    </div>
+                </div>
+                
+                <div class="flex-1 h-1 mx-6 bg-gray-200"></div>
+                
+                <div class="flex items-center">
+                    <div id="step2Indicator" class="step-indicator w-10 h-10 rounded-full bg-gray-200 text-gray-600 flex items-center justify-center font-bold">
+                        2
+                    </div>
+                    <div class="ml-3">
+                        <p class="font-medium text-gray-700">Aperçu</p>
+                        <p class="text-sm text-gray-600">Visualisez votre affiche</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section du formulaire -->
+        <div id="formSection" class="max-w-4xl mx-auto fade-in">
+            <div class="bg-white rounded-xl shadow-xl p-6 md:p-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                    <i class="fas fa-edit mr-2 text-purple-600"></i> Informations sur votre événement
+                </h2>
+                
+                <form id="posterForm">
+                    <!-- Image de fond - CORRIGÉ (bouton fonctionnel) -->
+                    <div class="mb-10">
+                        <label class="block text-lg font-semibold text-gray-800 mb-4 required">
+                            <i class="fas fa-image mr-2 text-purple-600"></i> Image de fond
+                        </label>
+                        <p class="text-gray-600 mb-4">Choisissez une image qui servira de fond à votre affiche. L'image sera automatiquement ajustée.</p>
+                        
+                        <!-- Conteneur d'aperçu d'image -->
+                        <div class="image-preview mb-4" id="imagePreviewWrapper">
+                            <div id="imageUploadPrompt" class="text-center">
+                                <i class="fas fa-cloud-upload-alt text-5xl text-gray-400 mb-4"></i>
+                                <p class="text-gray-700 font-medium">Cliquez pour sélectionner une image</p>
+                                <p class="text-gray-500 text-sm mt-2">Formats supportés: JPG, PNG, GIF (max. 5MB)</p>
+                                <!-- Bouton Parcourir qui fonctionne -->
+                                <div class="mt-4">
+                                    <input type="file" id="backgroundImage" accept="image/*" class="hidden">
+                                    <button type="button" id="uploadImageBtn" class="px-6 py-3 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition font-medium upload-button">
+                                        <i class="fas fa-folder-open mr-2"></i> Parcourir
+                                    </button>
+                                </div>
+                            </div>
+                            <img id="imagePreview" class="hidden" alt="Aperçu de l'image">
+                        </div>
+                        
+                        <p class="text-sm text-gray-500">L'image de fond est requise pour créer l'affiche.</p>
+                    </div>
+                    
+                    <!-- Informations obligatoires -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                        <div>
+                            <label for="eventTitle" class="block text-sm font-medium text-gray-700 mb-2 required">Titre de l'événement</label>
+                            <input type="text" id="eventTitle" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: Concert de Jazz">
+                        </div>
+                        
+                        <div>
+                            <label for="eventDate" class="block text-sm font-medium text-gray-700 mb-2 required">Date de l'événement</label>
+                            <input type="date" id="eventDate" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label for="eventTime" class="block text-sm font-medium text-gray-700 mb-2 required">Heure de l'événement</label>
+                            <input type="time" id="eventTime" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                        </div>
+                        
+                        <div>
+                            <label for="eventLocation" class="block text-sm font-medium text-gray-700 mb-2 required">Lieu de l'événement</label>
+                            <input type="text" id="eventLocation" required class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: Centre des congrès">
+                        </div>
+                    </div>
+                    
+                    <!-- Logo facultatif - CORRIGÉ (bouton fonctionnel) -->
+                    <div class="mb-8">
+                        <label class="block text-lg font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-camera mr-2 text-blue-600"></i> Logo (facultatif)
+                        </label>
+                        <p class="text-gray-600 mb-4">Ajoutez un logo à votre affiche pour renforcer votre identité visuelle.</p>
+                        
+                        <!-- Conteneur d'aperçu de logo -->
+                        <div id="logoPreviewWrapper" class="mb-6">
+                            <div class="logo-preview mx-auto mb-4 cursor-pointer" id="logoPreviewArea">
+                                <div id="logoUploadPrompt" class="text-center">
+                                    <i class="fas fa-plus text-3xl text-gray-400"></i>
+                                    <p class="text-gray-700 font-medium text-sm mt-2">Ajouter un logo</p>
+                                </div>
+                                <img id="logoPreview" class="hidden" alt="Aperçu du logo">
+                            </div>
+                            <p class="text-gray-500 text-sm text-center mt-2">Formats supportés: JPG, PNG, SVG (max. 2MB)</p>
+                            <div class="text-center mt-4">
+                                <!-- Bouton Téléverser un logo qui fonctionne -->
+                                <input type="file" id="logoImage" accept="image/*" class="hidden">
+                                <button type="button" id="uploadLogoBtn" class="px-6 py-2 bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition cursor-pointer upload-button">
+                                    <i class="fas fa-upload mr-2"></i> Téléverser un logo
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-center">
+                            <button type="button" id="removeLogoBtn" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition hidden">
+                                <i class="fas fa-times mr-2"></i> Supprimer le logo
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Informations facultatives -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                            <i class="fas fa-plus-circle mr-2 text-green-600"></i> Informations supplémentaires (facultatives)
+                        </h3>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="eventDescription" class="block text-sm font-medium text-gray-700 mb-2">Description de l'événement</label>
+                                <textarea id="eventDescription" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Décrivez brièvement votre événement"></textarea>
+                            </div>
+                            
+                            <div>
+                                <label for="eventPrice" class="block text-sm font-medium text-gray-700 mb-2">Prix / Tarifs</label>
+                                <input type="text" id="eventPrice" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: Entrée gratuite ou 25€">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="organizer" class="block text-sm font-medium text-gray-700 mb-2">Organisateur / Société</label>
+                                <input type="text" id="organizer" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: Association Culturelle">
+                            </div>
+                            
+                            <div>
+                                <label for="contactInfo" class="block text-sm font-medium text-gray-700 mb-2">Contact / Site web</label>
+                                <input type="text" id="contactInfo" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: www.monevenement.com">
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <label for="hashtag" class="block text-sm font-medium text-gray-700 mb-2">Hashtag / Mots-clés</label>
+                                <input type="text" id="hashtag" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: #ConcertJazz #Événement2023">
+                            </div>
+                            
+                            <div>
+                                <label for="dressCode" class="block text-sm font-medium text-gray-700 mb-2">Code vestimentaire</label>
+                                <input type="text" id="dressCode" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Ex: Tenue de soirée, Décontracté">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Boutons de soumission -->
+                    <div class="flex flex-col sm:flex-row gap-4 pt-8 border-t border-gray-200">
+                        <button type="submit" id="generatePosterBtn" class="px-8 py-4 bg-gradient-to-r from-purple-600 to-blue-500 text-white font-medium rounded-lg hover:opacity-90 transition flex items-center justify-center text-lg shadow-lg hover:shadow-xl">
+                            <i class="fas fa-magic mr-3"></i> Générer l'affiche
+                        </button>
+                        
+                        <button type="button" id="resetFormBtn" class="px-8 py-4 bg-gray-100 text-gray-700 font-medium rounded-lg hover:bg-gray-200 transition">
+                            <i class="fas fa-redo mr-2"></i> Réinitialiser
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Section de l'affiche générée -->
+        <div id="posterSection" class="max-w-4xl mx-auto hidden fade-in">
+            <div class="bg-white rounded-xl shadow-xl p-6 md:p-8">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">
+                        <i class="fas fa-eye mr-2 text-purple-600"></i> Votre affiche générée
+                    </h2>
+                    
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button id="backToFormBtn" class="px-5 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center justify-center">
+                            <i class="fas fa-arrow-left mr-2"></i> Modifier
+                        </button>
+                        
+                        <button id="newPosterBtn" class="px-5 py-2.5 bg-gradient-to-r from-pink-500 to-rose-600 text-white rounded-lg hover:opacity-90 transition flex items-center justify-center">
+                            <i class="fas fa-plus mr-2"></i> Nouvelle affiche
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Affiche générée -->
+                <div class="mb-8">
+                    <div id="posterCanvas" class="poster-container">
+                        <!-- Les éléments de l'affiche seront insérés ici par JavaScript -->
+                        <div class="absolute inset-0 flex flex-col items-center justify-center p-8">
+                            <!-- Logo en haut -->
+                            <div id="posterLogo" class="logo-container mb-8"></div>
+                            
+                            <!-- Titre au centre -->
+                            <div class="text-center mb-8 w-full px-4">
+                                <h1 id="posterTitle" class="poster-title text-5xl md:text-6xl mb-6"></h1>
+                                <div id="posterDateTime" class="poster-text text-2xl md:text-3xl mb-4"></div>
+                                <div id="posterLocation" class="poster-text text-2xl md:text-3xl"></div>
+                            </div>
+                            
+                            <!-- Informations supplémentaires au centre -->
+                            <div class="w-full max-w-lg text-center">
+                                <div id="posterDescription" class="poster-text text-xl mb-6 poster-overlay hidden"></div>
+                                
+                                <div class="flex flex-wrap justify-center gap-6 mb-8">
+                                    <div id="posterPrice" class="poster-text text-3xl font-bold hidden"></div>
+                                    <div id="posterOrganizer" class="poster-text text-xl hidden"></div>
+                                    <div id="posterDressCode" class="poster-text text-lg hidden"></div>
+                                </div>
+                                
+                                <div id="posterHashtag" class="poster-text text-xl mb-8 hidden"></div>
+                                
+                                <div id="posterContact" class="poster-text text-lg poster-overlay hidden"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <p class="text-gray-600 text-sm mt-6 text-center">
+                        <i class="fas fa-lightbulb mr-2"></i> Format vertical optimisé pour l'impression et les réseaux sociaux
+                    </p>
+                </div>
+                
+                <!-- Actions de téléchargement -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Télécharger votre affiche</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <button class="download-option px-6 py-4 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-lg hover:opacity-90 transition flex flex-col items-center" data-format="png" data-quality="high">
+                            <i class="fas fa-file-image text-3xl mb-2"></i>
+                            <span class="font-medium">PNG Haute qualité</span>
+                            <span class="text-sm opacity-90">Format recommandé</span>
+                        </button>
+                        
+                        <button class="download-option px-6 py-4 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-lg hover:opacity-90 transition flex flex-col items-center" data-format="jpg" data-quality="medium">
+                            <i class="fas fa-file-image text-3xl mb-2"></i>
+                            <span class="font-medium">JPG Moyenne qualité</span>
+                            <span class="text-sm opacity-90">Pour le web</span>
+                        </button>
+                        
+                        <button class="download-option px-6 py-4 bg-gradient-to-r from-purple-500 to-purple-600 text-white rounded-lg hover:opacity-90 transition flex flex-col items-center" data-format="png" data-quality="mobile">
+                            <i class="fas fa-mobile-alt text-3xl mb-2"></i>
+                            <span class="font-medium">Optimisé mobile</span>
+                            <span class="text-sm opacity-90">Pour réseaux sociaux</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Options de partage -->
+                <div class="pt-6 border-t border-gray-200">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Partager votre création</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button id="shareFacebookBtn" class="px-5 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition flex items-center">
+                            <i class="fab fa-facebook-f mr-2"></i> Facebook
+                        </button>
+                        <button id="shareTwitterBtn" class="px-5 py-2.5 bg-sky-500 text-white rounded-lg hover:bg-sky-600 transition flex items-center">
+                            <i class="fab fa-twitter mr-2"></i> Twitter
+                        </button>
+                        <button id="shareWhatsappBtn" class="px-5 py-2.5 bg-green-500 text-white rounded-lg hover:bg-green-600 transition flex items-center">
+                            <i class="fab fa-whatsapp mr-2"></i> WhatsApp
+                        </button>
+                        <button id="copyLinkBtn" class="px-5 py-2.5 bg-gray-200 text-gray-800 rounded-lg hover:bg-gray-300 transition flex items-center">
+                            <i class="fas fa-link mr-2"></i> Copier le lien
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <footer class="mt-16 pt-8 border-t border-gray-300">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-6 md:mb-0">
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">
+                        <i class="fas fa-palette text-purple-600"></i> IRIE ART
+                    </h3>
+                    <p class="text-gray-600">Créez des affiches publicitaires professionnelles en quelques clics.</p>
+                </div>
+                
+                <div class="flex flex-col md:flex-row gap-6">
+                    <a href="#" id="termsLink" class="text-gray-700 hover:text-purple-600 transition">Conditions d'utilisation</a>
+                    <a href="#" id="privacyLink" class="text-gray-700 hover:text-purple-600 transition">Politique de confidentialité</a>
+                    <a href="mailto:steph.oft@gmail.com" class="text-gray-700 hover:text-purple-600 transition">Contact</a>
+                </div>
+            </div>
+            
+            <div class="text-center text-gray-600 mt-8 pt-6 border-t border-gray-200">
+                <p>
+                    <i class="fas fa-heart text-red-500 mr-1"></i> 
+                    © 2025 IRIE ART. Tous droits réservés.
+                </p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Modal Conditions d'utilisation -->
+    <div id="termsModal" class="modal">
+        <div class="modal-content fade-in">
+            <span class="close-modal" id="closeTermsModal">&times;</span>
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Conditions d'utilisation</h2>
+            
+            <div class="prose max-w-none">
+                <h3 class="text-xl font-semibold mb-4">1. Acceptation des conditions</h3>
+                <p class="mb-4">En utilisant le service IRIE ART, vous acceptez pleinement et sans réserve les présentes conditions d'utilisation.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">2. Description du service</h3>
+                <p class="mb-4">IRIE ART est un service en ligne qui permet aux utilisateurs de créer des affiches publicitaires personnalisées à partir d'images et de textes fournis par l'utilisateur.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">3. Responsabilités de l'utilisateur</h3>
+                <p class="mb-4">L'utilisateur s'engage à :</p>
+                <ul class="list-disc pl-6 mb-4">
+                    <li>Ne pas téléverser de contenus illégaux, diffamatoires, obscènes ou contraires aux bonnes mœurs</li>
+                    <li>Respecter les droits d'auteur et de propriété intellectuelle</li>
+                    <li>Ne pas utiliser le service à des fins commerciales illicites</li>
+                    <li>Fournir des informations exactes lors de l'utilisation du service</li>
+                </ul>
+                
+                <h3 class="text-xl font-semibold mb-4">4. Propriété intellectuelle</h3>
+                <p class="mb-4">Les créations générées par l'utilisateur lui appartiennent. IRIE ART ne revendique aucun droit sur les créations générées par les utilisateurs.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">5. Limitations de responsabilité</h3>
+                <p class="mb-4">IRIE ART ne peut être tenu responsable des dommages directs ou indirects résultant de l'utilisation du service.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">6. Modifications des conditions</h3>
+                <p class="mb-4">IRIE ART se réserve le droit de modifier ces conditions d'utilisation à tout moment. Les utilisateurs seront informés des changements majeurs.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">7. Contact</h3>
+                <p>Pour toute question concernant ces conditions, contactez-nous à : contact@irie-art.com</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Politique de confidentialité -->
+    <div id="privacyModal" class="modal">
+        <div class="modal-content fade-in">
+            <span class="close-modal" id="closePrivacyModal">&times;</span>
+            <h2 class="text-2xl font-bold text-gray-800 mb-6">Politique de confidentialité</h2>
+            
+            <div class="prose max-w-none">
+                <h3 class="text-xl font-semibold mb-4">1. Collecte des informations</h3>
+                <p class="mb-4">IRIE ART collecte uniquement les informations nécessaires au fonctionnement du service :</p>
+                <ul class="list-disc pl-6 mb-4">
+                    <li>Images téléversées par l'utilisateur pour créer les affiches</li>
+                    <li>Textes saisis par l'utilisateur pour personnaliser les affiches</li>
+                    <li>Données techniques (type de navigateur, résolution d'écran)</li>
+                </ul>
+                
+                <h3 class="text-xl font-semibold mb-4">2. Utilisation des informations</h3>
+                <p class="mb-4">Les informations collectées sont utilisées pour :</p>
+                <ul class="list-disc pl-6 mb-4">
+                    <li>Générer les affiches personnalisées</li>
+                    <li>Améliorer l'expérience utilisateur</li>
+                    <li>Maintenir et améliorer le service</li>
+                </ul>
+                
+                <h3 class="text-xl font-semibold mb-4">3. Stockage des données</h3>
+                <p class="mb-4">Les images et textes fournis par les utilisateurs sont temporairement stockés pour permettre la génération des affiches. Aucune donnée n'est conservée de manière permanente sur nos serveurs.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">4. Partage des informations</h3>
+                <p class="mb-4">IRIE ART ne partage, ne vend ni ne loue les informations personnelles des utilisateurs à des tiers.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">5. Cookies</h3>
+                <p class="mb-4">Notre site utilise des cookies techniques nécessaires au fonctionnement du service. Aucun cookie de suivi ou publicitaire n'est utilisé.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">6. Sécurité</h3>
+                <p class="mb-4">Nous mettons en œuvre des mesures de sécurité techniques et organisationnelles pour protéger les données des utilisateurs.</p>
+                
+                <h3 class="text-xl font-semibold mb-4">7. Vos droits</h3>
+                <p class="mb-4">Conformément au RGPD, vous disposez des droits d'accès, de rectification et de suppression de vos données. Pour exercer ces droits, contactez-nous à : contact@irie-art.com</p>
+                
+                <h3 class="text-xl font-semibold mb-4">8. Modifications de la politique</h3>
+                <p>Cette politique de confidentialité peut être mise à jour. La version la plus récente sera toujours disponible sur cette page.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message de confirmation -->
+    <div id="successMessage" class="fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50 transform translate-x-full transition-transform duration-300">
+        <i class="fas fa-check-circle mr-2"></i> <span id="messageText">Affiche générée avec succès !</span>
+    </div>
+
+    <script>
+        // Variables globales
+        let backgroundImage = null;
+        let logoImage = null;
+        let downloadFormat = 'png';
+        let downloadQuality = 'high';
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Définir la date par défaut (demain)
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('eventDate').valueAsDate = tomorrow;
+            
+            // CORRECTION : Configuration simple pour l'upload d'image
+            // Image de fond
+            const uploadImageBtn = document.getElementById('uploadImageBtn');
+            const backgroundImageInput = document.getElementById('backgroundImage');
+            const imagePreviewWrapper = document.getElementById('imagePreviewWrapper');
+            
+            // Bouton "Parcourir" pour l'image de fond
+            uploadImageBtn.addEventListener('click', function() {
+                console.log('Bouton "Parcourir" cliqué pour l\'image de fond');
+                backgroundImageInput.click();
+            });
+            
+            // Zone de prévisualisation pour l'image de fond
+            imagePreviewWrapper.addEventListener('click', function(e) {
+                // Ne pas déclencher si on clique sur le bouton (car il a son propre gestionnaire)
+                if (e.target !== uploadImageBtn && !uploadImageBtn.contains(e.target)) {
+                    console.log('Zone de prévisualisation de l\'image de fond cliquée');
+                    backgroundImageInput.click();
+                }
+            });
+            
+            // Gestion du changement de fichier pour l'image de fond
+            backgroundImageInput.addEventListener('change', function(e) {
+                handleImageUpload(e, 'background');
+            });
+            
+            // Logo
+            const uploadLogoBtn = document.getElementById('uploadLogoBtn');
+            const logoImageInput = document.getElementById('logoImage');
+            const logoPreviewArea = document.getElementById('logoPreviewArea');
+            
+            // Bouton "Téléverser un logo"
+            uploadLogoBtn.addEventListener('click', function() {
+                console.log('Bouton "Téléverser un logo" cliqué');
+                logoImageInput.click();
+            });
+            
+            // Zone de prévisualisation du logo
+            logoPreviewArea.addEventListener('click', function(e) {
+                // Ne pas déclencher si on clique sur le bouton (car il a son propre gestionnaire)
+                if (e.target !== uploadLogoBtn && !uploadLogoBtn.contains(e.target)) {
+                    console.log('Zone de prévisualisation du logo cliquée');
+                    logoImageInput.click();
+                }
+            });
+            
+            // Gestion du changement de fichier pour le logo
+            logoImageInput.addEventListener('change', function(e) {
+                handleImageUpload(e, 'logo');
+            });
+            
+            // Gestionnaire pour supprimer le logo
+            document.getElementById('removeLogoBtn').addEventListener('click', function() {
+                removeLogo();
+            });
+            
+            // Gestionnaire pour le formulaire
+            document.getElementById('posterForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                generatePoster();
+            });
+            
+            // Gestionnaire pour le bouton de réinitialisation
+            document.getElementById('resetFormBtn').addEventListener('click', function() {
+                resetForm();
+            });
+            
+            // Gestionnaire pour revenir au formulaire
+            document.getElementById('backToFormBtn').addEventListener('click', function() {
+                showFormSection();
+            });
+            
+            // Gestionnaire pour créer une nouvelle affiche
+            document.getElementById('newPosterBtn').addEventListener('click', function() {
+                showFormSection();
+                resetForm();
+            });
+            
+            // Gestionnaires pour les options de téléchargement
+            document.querySelectorAll('.download-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    downloadFormat = this.getAttribute('data-format');
+                    downloadQuality = this.getAttribute('data-quality');
+                    downloadPoster();
+                });
+            });
+            
+            // Gestionnaires pour les boutons de partage
+            document.getElementById('shareFacebookBtn').addEventListener('click', function() {
+                shareOnSocial('facebook');
+            });
+            
+            document.getElementById('shareTwitterBtn').addEventListener('click', function() {
+                shareOnSocial('twitter');
+            });
+            
+            document.getElementById('shareWhatsappBtn').addEventListener('click', function() {
+                shareOnSocial('whatsapp');
+            });
+            
+            document.getElementById('copyLinkBtn').addEventListener('click', function() {
+                copyLinkToClipboard();
+            });
+            
+            // Gestionnaires pour les modals
+            document.getElementById('termsLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                showModal('termsModal');
+            });
+            
+            document.getElementById('privacyLink').addEventListener('click', function(e) {
+                e.preventDefault();
+                showModal('privacyModal');
+            });
+            
+            document.getElementById('closeTermsModal').addEventListener('click', function() {
+                hideModal('termsModal');
+            });
+            
+            document.getElementById('closePrivacyModal').addEventListener('click', function() {
+                hideModal('privacyModal');
+            });
+            
+            // Fermer les modals en cliquant en dehors
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal')) {
+                    e.target.style.display = 'none';
+                }
+            });
+        });
+        
+        // Gérer l'upload d'image
+        function handleImageUpload(event, type) {
+            if (event.target.files && event.target.files[0]) {
+                const file = event.target.files[0];
+                console.log(`Fichier sélectionné pour ${type}:`, file.name, file.size);
+                
+                // Vérifier la taille du fichier
+                const maxSize = type === 'background' ? 5 * 1024 * 1024 : 2 * 1024 * 1024;
+                if (file.size > maxSize) {
+                    const message = type === 'background' 
+                        ? 'L\'image est trop volumineuse. Veuillez choisir une image de moins de 5MB.' 
+                        : 'Le logo est trop volumineux. Veuillez choisir une image de moins de 2MB.';
+                    showMessage(message, 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    console.log(`Image ${type} chargée avec succès`);
+                    if (type === 'background') {
+                        backgroundImage = e.target.result;
+                        
+                        // Afficher l'aperçu de l'image
+                        const imagePreview = document.getElementById('imagePreview');
+                        const imageUploadPrompt = document.getElementById('imageUploadPrompt');
+                        
+                        imagePreview.src = backgroundImage;
+                        imagePreview.classList.remove('hidden');
+                        imageUploadPrompt.classList.add('hidden');
+                        
+                        showMessage('Image de fond sélectionnée');
+                    } else if (type === 'logo') {
+                        logoImage = e.target.result;
+                        
+                        // Afficher l'aperçu du logo
+                        const logoPreview = document.getElementById('logoPreview');
+                        const logoUploadPrompt = document.getElementById('logoUploadPrompt');
+                        const removeLogoBtn = document.getElementById('removeLogoBtn');
+                        
+                        logoPreview.src = logoImage;
+                        logoPreview.classList.remove('hidden');
+                        logoUploadPrompt.classList.add('hidden');
+                        removeLogoBtn.classList.remove('hidden');
+                        
+                        // Mettre à jour le conteneur de prévisualisation
+                        const logoPreviewArea = document.getElementById('logoPreviewArea');
+                        logoPreviewArea.innerHTML = `<img id="logoPreview" src="${logoImage}" alt="Aperçu du logo">`;
+                        
+                        showMessage('Logo ajouté avec succès');
+                    }
+                };
+                
+                reader.onerror = function() {
+                    console.error('Erreur lors de la lecture du fichier');
+                    showMessage('Erreur lors de la lecture du fichier', 'error');
+                };
+                
+                reader.readAsDataURL(file);
+            } else {
+                console.log('Aucun fichier sélectionné');
+            }
+        }
+        
+        // Supprimer le logo
+        function removeLogo() {
+            logoImage = null;
+            
+            const logoPreview = document.getElementById('logoPreview');
+            const logoUploadPrompt = document.getElementById('logoUploadPrompt');
+            const removeLogoBtn = document.getElementById('removeLogoBtn');
+            const logoInput = document.getElementById('logoImage');
+            
+            // Réinitialiser l'input de fichier
+            logoInput.value = '';
+            
+            // Réinitialiser l'affichage
+            const logoPreviewArea = document.getElementById('logoPreviewArea');
+            logoPreviewArea.innerHTML = `
+                <div id="logoUploadPrompt" class="text-center">
+                    <i class="fas fa-plus text-3xl text-gray-400"></i>
+                    <p class="text-gray-700 font-medium text-sm mt-2">Ajouter un logo</p>
+                </div>
+            `;
+            
+            // Masquer le bouton de suppression
+            removeLogoBtn.classList.add('hidden');
+            
+            showMessage('Logo supprimé');
+        }
+        
+        // Générer l'affiche
+        function generatePoster() {
+            // Vérifier que l'image de fond est fournie
+            if (!backgroundImage) {
+                showMessage('Veuillez sélectionner une image de fond', 'error');
+                return;
+            }
+            
+            // Vérifier les champs obligatoires
+            const requiredFields = ['eventTitle', 'eventDate', 'eventTime', 'eventLocation'];
+            let isValid = true;
+            
+            requiredFields.forEach(fieldId => {
+                const field = document.getElementById(fieldId);
+                if (!field.value.trim()) {
+                    isValid = false;
+                    field.classList.add('border-red-500');
+                } else {
+                    field.classList.remove('border-red-500');
+                }
+            });
+            
+            if (!isValid) {
+                showMessage('Veuillez remplir tous les champs obligatoires', 'error');
+                return;
+            }
+            
+            // Récupérer les valeurs du formulaire
+            const eventTitle = document.getElementById('eventTitle').value;
+            const eventDate = formatDate(document.getElementById('eventDate').value);
+            const eventTime = document.getElementById('eventTime').value;
+            const eventLocation = document.getElementById('eventLocation').value;
+            const eventDescription = document.getElementById('eventDescription').value;
+            const eventPrice = document.getElementById('eventPrice').value;
+            const organizer = document.getElementById('organizer').value;
+            const contactInfo = document.getElementById('contactInfo').value;
+            const hashtag = document.getElementById('hashtag').value;
+            const dressCode = document.getElementById('dressCode').value;
+            
+            // Appliquer l'image de fond à l'affiche
+            const posterCanvas = document.getElementById('posterCanvas');
+            posterCanvas.style.backgroundImage = `url('${backgroundImage}')`;
+            
+            // Mettre à jour les éléments de l'affiche
+            const posterTitle = document.getElementById('posterTitle');
+            posterTitle.textContent = eventTitle;
+            
+            // Ajuster la taille du titre pour mobile
+            if (window.innerWidth < 768) {
+                posterTitle.style.fontSize = '2.5rem';
+            } else {
+                posterTitle.style.fontSize = '3.5rem';
+            }
+            
+            document.getElementById('posterDateTime').textContent = `${eventDate} • ${eventTime}`;
+            document.getElementById('posterLocation').textContent = `📍 ${eventLocation}`;
+            
+            // Logo (si fourni)
+            const posterLogo = document.getElementById('posterLogo');
+            if (logoImage) {
+                posterLogo.innerHTML = `<img src="${logoImage}" alt="Logo">`;
+                posterLogo.classList.remove('hidden');
+                
+                // Ajuster la taille du logo pour mobile
+                if (window.innerWidth < 768) {
+                    posterLogo.style.width = '100px';
+                    posterLogo.style.height = '100px';
+                } else {
+                    posterLogo.style.width = '120px';
+                    posterLogo.style.height = '120px';
+                }
+            } else {
+                posterLogo.classList.add('hidden');
+            }
+            
+            // Description (si fournie)
+            const posterDescription = document.getElementById('posterDescription');
+            if (eventDescription) {
+                posterDescription.textContent = eventDescription;
+                posterDescription.classList.remove('hidden');
+            } else {
+                posterDescription.classList.add('hidden');
+            }
+            
+            // Prix (si fourni)
+            const posterPrice = document.getElementById('posterPrice');
+            if (eventPrice) {
+                posterPrice.textContent = eventPrice;
+                posterPrice.classList.remove('hidden');
+            } else {
+                posterPrice.classList.add('hidden');
+            }
+            
+            // Organisateur (si fourni)
+            const posterOrganizer = document.getElementById('posterOrganizer');
+            if (organizer) {
+                posterOrganizer.textContent = `Organisé par: ${organizer}`;
+                posterOrganizer.classList.remove('hidden');
+            } else {
+                posterOrganizer.classList.add('hidden');
+            }
+            
+            // Code vestimentaire (si fourni)
+            const posterDressCode = document.getElementById('posterDressCode');
+            if (dressCode) {
+                posterDressCode.textContent = `👔 ${dressCode}`;
+                posterDressCode.classList.remove('hidden');
+            } else {
+                posterDressCode.classList.add('hidden');
+            }
+            
+            // Hashtag (si fourni)
+            const posterHashtag = document.getElementById('posterHashtag');
+            if (hashtag) {
+                posterHashtag.textContent = hashtag;
+                posterHashtag.classList.remove('hidden');
+            } else {
+                posterHashtag.classList.add('hidden');
+            }
+            
+            // Contact (si fourni)
+            const posterContact = document.getElementById('posterContact');
+            if (contactInfo) {
+                posterContact.textContent = `📞 ${contactInfo}`;
+                posterContact.classList.remove('hidden');
+            } else {
+                posterContact.classList.add('hidden');
+            }
+            
+            // Mettre à jour l'indicateur d'étape
+            updateStepIndicator(true);
+            
+            // Afficher la section de l'affiche
+            showPosterSection();
+            
+            showMessage('Affiche générée avec succès !');
+        }
+        
+        // Formater la date au format français
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return date.toLocaleDateString('fr-FR', options);
+        }
+        
+        // Afficher la section du formulaire
+        function showFormSection() {
+            document.getElementById('formSection').classList.remove('hidden');
+            document.getElementById('posterSection').classList.add('hidden');
+            
+            // Mettre à jour l'indicateur d'étape
+            updateStepIndicator(false);
+        }
+        
+        // Afficher la section de l'affiche
+        function showPosterSection() {
+            document.getElementById('formSection').classList.add('hidden');
+            document.getElementById('posterSection').classList.remove('hidden');
+            
+            // Ajouter une animation d'entrée
+            document.getElementById('posterSection').classList.add('fade-in');
+        }
+        
+        // Mettre à jour l'indicateur d'étape
+        function updateStepIndicator(step2Active) {
+            const step1Indicator = document.getElementById('step1Indicator');
+            const step2Indicator = document.getElementById('step2Indicator');
+            const stepLine = document.querySelector('.flex-1.h-1');
+            
+            if (step2Active) {
+                step1Indicator.classList.remove('bg-purple-600');
+                step1Indicator.classList.add('bg-green-500');
+                step2Indicator.classList.remove('bg-gray-200', 'text-gray-600');
+                step2Indicator.classList.add('bg-purple-600', 'text-white');
+                stepLine.classList.remove('bg-gray-200');
+                stepLine.classList.add('bg-green-500');
+            } else {
+                step1Indicator.classList.remove('bg-green-500');
+                step1Indicator.classList.add('bg-purple-600');
+                step2Indicator.classList.remove('bg-purple-600', 'text-white');
+                step2Indicator.classList.add('bg-gray-200', 'text-gray-600');
+                stepLine.classList.remove('bg-green-500');
+                stepLine.classList.add('bg-gray-200');
+            }
+        }
+        
+        // Réinitialiser le formulaire
+        function resetForm() {
+            document.getElementById('posterForm').reset();
+            
+            // Réinitialiser l'aperçu de l'image de fond
+            backgroundImage = null;
+            const imagePreview = document.getElementById('imagePreview');
+            const imageUploadPrompt = document.getElementById('imageUploadPrompt');
+            
+            imagePreview.src = '';
+            imagePreview.classList.add('hidden');
+            imageUploadPrompt.classList.remove('hidden');
+            
+            // Réinitialiser le logo
+            removeLogo();
+            
+            // Réinitialiser les bordures des champs
+            document.querySelectorAll('input, textarea').forEach(field => {
+                field.classList.remove('border-red-500');
+            });
+            
+            // Définir la date par défaut (demain)
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('eventDate').valueAsDate = tomorrow;
+            
+            showMessage('Formulaire réinitialisé');
+        }
+        
+        // Télécharger l'affiche
+        function downloadPoster() {
+            const posterCanvas = document.getElementById('posterCanvas');
+            
+            // Afficher un message de chargement
+            showMessage('Génération du fichier en cours...');
+            
+            // Définir l'échelle en fonction de la qualité et de l'appareil
+            let scale;
+            
+            if (downloadQuality === 'mobile') {
+                // Optimisé pour mobile
+                scale = window.innerWidth < 768 ? 1 : 1.5;
+            } else if (downloadQuality === 'medium') {
+                // Moyenne qualité
+                scale = window.innerWidth < 768 ? 1.5 : 2;
+            } else {
+                // Haute qualité
+                scale = window.innerWidth < 768 ? 2 : 3;
+            }
+            
+            // Utiliser html2canvas pour capturer le contenu
+            html2canvas(posterCanvas, {
+                scale: scale,
+                useCORS: true,
+                backgroundColor: null,
+                logging: false,
+                allowTaint: true
+            }).then(canvas => {
+                // Créer un lien de téléchargement
+                const link = document.createElement('a');
+                
+                // Générer un nom de fichier basé sur le titre de l'événement
+                const eventTitle = document.getElementById('eventTitle').value || 'affiche';
+                const fileName = eventTitle.toLowerCase().replace(/[^a-z0-9]/g, '-');
+                
+                if (downloadFormat === 'png') {
+                    link.download = `affiche-${fileName}-${Date.now()}.png`;
+                    link.href = canvas.toDataURL('image/png');
+                } else {
+                    link.download = `affiche-${fileName}-${Date.now()}.jpg`;
+                    link.href = canvas.toDataURL('image/jpeg', 0.9);
+                }
+                
+                // Déclencher le téléchargement
+                link.click();
+                
+                // Afficher un message de succès
+                showMessage('Téléchargement terminé !');
+            }).catch(error => {
+                console.error('Erreur lors de la génération de l\'image :', error);
+                showMessage('Erreur lors du téléchargement', 'error');
+            });
+        }
+        
+        // Partager sur les réseaux sociaux
+        function shareOnSocial(platform) {
+            const eventTitle = document.getElementById('eventTitle').value || 'Mon affiche créée avec IRIE ART';
+            let url = '';
+            
+            switch(platform) {
+                case 'facebook':
+                    url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.href)}&quote=${encodeURIComponent(eventTitle)}`;
+                    break;
+                case 'twitter':
+                    url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(eventTitle)}&url=${encodeURIComponent(window.location.href)}`;
+                    break;
+                case 'whatsapp':
+                    url = `https://wa.me/?text=${encodeURIComponent(eventTitle + ' ' + window.location.href)}`;
+                    break;
+            }
+            
+            if (url) {
+                window.open(url, '_blank', 'width=600,height=400');
+                showMessage(`Partage sur ${platform} lancé`, 'info');
+            }
+        }
+        
+        // Copier le lien dans le presse-papier
+        function copyLinkToClipboard() {
+            const textArea = document.createElement('textarea');
+            textArea.value = window.location.href;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            showMessage('Lien copié dans le presse-papier !');
+        }
+        
+        // Afficher un modal
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+        
+        // Cacher un modal
+        function hideModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+        
+        // Afficher un message
+        function showMessage(message, type = 'success') {
+            const successMessage = document.getElementById('successMessage');
+            const messageText = document.getElementById('messageText');
+            
+            // Changer la couleur selon le type de message
+            if (type === 'error') {
+                successMessage.style.backgroundColor = '#EF4444'; // rouge
+            } else if (type === 'info') {
+                successMessage.style.backgroundColor = '#3B82F6'; // bleu
+            } else {
+                successMessage.style.backgroundColor = '#10B981'; // vert
+            }
+            
+            messageText.textContent = message;
+            successMessage.classList.remove('translate-x-full');
+            
+            setTimeout(() => {
+                successMessage.classList.add('translate-x-full');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
